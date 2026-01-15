@@ -1,6 +1,9 @@
 ;;; -*- lexical-binding: t; -*-
 (provide 'init-config)
 
+(setq backup-directory-alist
+      `(("." . "~/.emacs.d/backups")))
+
 (require-package 'dashboard)
 (require 'dashboard)
 (dashboard-setup-startup-hook)
