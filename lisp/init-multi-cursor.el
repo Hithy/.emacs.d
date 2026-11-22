@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-multi-cursor)
 
 (require-package 'multiple-cursors)

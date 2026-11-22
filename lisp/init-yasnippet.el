@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-yasnippet)
 
 (require-package 'yasnippet)

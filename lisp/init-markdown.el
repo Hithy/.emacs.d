@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-markdown)
 
 (require-package 'markdown-mode)

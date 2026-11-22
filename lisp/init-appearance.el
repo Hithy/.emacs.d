@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-appearance)
 
 (require-package 'nerd-icons)

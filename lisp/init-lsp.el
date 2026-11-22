@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-lsp)
 
 (require-package 'lsp-mode)

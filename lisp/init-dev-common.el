@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-dev-common)
 
 (global-set-key (kbd "C-c c") 'recompile)

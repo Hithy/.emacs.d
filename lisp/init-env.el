@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-env)
 
 (defconst *is-mac* (eq system-type 'darwin))

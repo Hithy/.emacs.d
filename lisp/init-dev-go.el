@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-dev-go)
 
 (when (my-executable-find "gopls")

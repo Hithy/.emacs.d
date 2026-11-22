@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; -*- lexical-binding: t; -*-
 (provide 'init-packages)
 
 (require 'package)

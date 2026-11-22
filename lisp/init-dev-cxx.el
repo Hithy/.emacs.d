@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 (provide 'init-dev-cxx)
 
 (when (my-executable-find "clangd")
