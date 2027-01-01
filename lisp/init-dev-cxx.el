@@ -1,112 +1,54 @@
-(provide 'init-dev-cxx)
-
-(when (my-executable-find "clangd")
-  (defun load-lsp ()
-    (setq-local indent-tabs-mode t)
-    (setq-local c-basic-offset 4)
-    (setq-local tab-width 4)
-    (require 'clang-format)
-    (lsp)
-    )
-
-  (add-hook 'c++-mode-hook 'load-lsp)
-  (add-hook 'c-mode-hook 'load-lsp)
-  (add-hook 'objc-mode-hook 'load-lsp)
-  )
+;;; -*- lexical-binding: t; -*-
 
 (require-package 'clang-format)
 
-;; (require-package 'google-c-style)
-;; (add-hook 'c-mode-common-hook 'google-set-c-style)
+(defun init-cxx-setup ()
+  "Apply the C family style and start clangd for file buffers."
+  (setq-local indent-tabs-mode t
+              c-basic-offset 4
+              tab-width 4
+              lsp-diagnostics-provider :flycheck)
+  (c-set-offset 'substatement-open 0)
+  (when (and buffer-file-name (executable-find "clangd"))
+    (require 'clang-format)
+    (lsp-deferred)))
 
-(defun is_cmake_project ()
-  (let ((project-root (vc-root-dir)))
-    (if (eq project-root nil)
-        nil
-      (file-exists-p (concat project-root "CMakeLists.txt"))
-      )
-    )
-  )
+(dolist (hook '(c-mode-hook c++-mode-hook objc-mode-hook))
+  (add-hook hook #'init-cxx-setup))
 
-(defun gen_cmake_gen_proj_command ()
-  (if (my-executable-find "ninja")
-      "cmake -B build_ninja -G \"Ninja\" ."
-    "cmake -B build ."
-    )
-  )
-
-(defun gen_cmake_move_cdb_file_command ()
-  (if (my-executable-find "ninja")
-      "cmake -E copy_if_different build_ninja/compile_commands.json compile_commands.json"
-    (if (not *is-windows*)
-        "cmake -E copy_if_different build/compile_commands.json compile_commands.json"
-      ""
-      )
-    )
-  )
-
-(defun gen_cmake_compile_command (target)
-  (concat
-   (if (my-executable-find "ninja")
-       "cmake --build build_ninja --target "
-     "cmake --build build --target "
-     )
-   target
-   )
-  )
-
-(defun gen_cmake_run_command ()
-  (concat "cd " (vc-root-dir)
-          " && " (gen_cmake_gen_proj_command)
-          (let ((cdb_command (gen_cmake_move_cdb_file_command)))
-            (if (eq cdb_command "")
-                ""
-              (concat " && " cdb_command))
-            )
-          " && " (gen_cmake_compile_command "all")
-          " && " (gen_cmake_compile_command "run")
-          )
-  )
-
-(defun gen_normal_run_command ()
-  (message "gen normal run command")
-  (let ((output-file-name (concat (file-name-sans-extension buffer-file-name) ".out")))
-    (concat "clang++ -std=c++20 "
-            (prin1-to-string buffer-file-name)
-            " -o "
-            (prin1-to-string output-file-name)
-            " && "
-            (prin1-to-string output-file-name))
-    )
-  )
-
-(defun set_local_compile_command ()
-  (set (make-local-variable 'compile-command)
-       (if (is_cmake_project)
-           (gen_cmake_run_command)
-         (gen_normal_run_command)
-         )
-       )
-  )
-
-(defun cxx-run ()
-  (if (eq compile-command nil)
-      (set_local_compile_command)
-    )
-  (compile compile-command)
-  )
-
-(add-hook 'c++-mode-hook
-          (lambda ()
-            (set (make-local-variable 'compile-command) nil)
-            (local-set-key (kbd "C-c c") (lambda ()
-                                           (interactive)
-                                           (cxx-run)
-                                           ))
-            ))
-
-(setq lsp-prefer-flymake nil)
 (setq-default flycheck-disabled-checkers '(c/c++-clang c/c++-cppcheck c/c++-gcc))
 
+(defun init-cxx-cmake-root ()
+  "Prefer the repository's top-level CMake project, then the nearest one."
+  (let ((root (vc-root-dir)))
+    (if (and root (file-exists-p (expand-file-name "CMakeLists.txt" root)))
+        root
+      (locate-dominating-file default-directory "CMakeLists.txt"))))
 
+(defun init-cxx-file-command (source)
+  "Build and run a single C++20 SOURCE file."
+  (let* ((suffix (if (eq system-type 'windows-nt) ".exe" ".out"))
+         (output (concat (file-name-sans-extension source) suffix))
+         (program (shell-quote-argument output)))
+    (format "clang++ -std=c++20 %s -o %s && %s"
+            (shell-quote-argument source) program program)))
 
+(defun cxx-run ()
+  "Build the CMake project or compile and run the current file."
+  (interactive)
+  (unless buffer-file-name
+    (user-error "Save the C++ file before compiling"))
+  (let* ((root (init-cxx-cmake-root))
+         (default-directory (or root default-directory))
+         (command (if root
+                      (concat "cmake -P "
+                              (shell-quote-argument
+                               (expand-file-name "lisp/cxx-build.cmake"
+                                                 user-emacs-directory)))
+                    (init-cxx-file-command buffer-file-name))))
+    (compile command)))
+
+(with-eval-after-load 'cc-mode
+  (keymap-set c++-mode-map "C-c c" #'cxx-run))
+
+(provide 'init-dev-cxx)

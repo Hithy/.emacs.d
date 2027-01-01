@@ -1,10 +1,6 @@
-(provide 'init-org)
+;;; -*- lexical-binding: t; -*-
 
 (require-package 'org-bullets)
-(add-hook 'org-mode-hook (lambda () (org-bullets-mode 1)))
+(add-hook 'org-mode-hook #'org-bullets-mode)
 
-;; (require-package 'org-download)
-;; (require 'org-download)
-;; (setq-default org-download-image-dir "~/.emacs.d/org-img")
-;; (setq org-download-screenshot-method "screenshot -i")
-;; (setq org-download-screenshot-file "~/.emacs.d/org-img/tmp.png")
+(provide 'init-org)

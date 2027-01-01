@@ -1,4 +1,4 @@
-(provide 'init-ivy)
+;;; -*- lexical-binding: t; -*-
 
 (require-package 'ivy)
 (require-package 'swiper)
@@ -10,17 +10,15 @@
 
 (setq xref-show-xrefs-function #'ivy-xref-show-xrefs)
 
+(add-hook 'after-init-hook #'ivy-mode)
+(with-eval-after-load 'ivy
+  (keymap-global-set "C-s" #'swiper)
+  (keymap-global-set "M-x" #'counsel-M-x)
+  (keymap-global-set "C-x C-f" #'counsel-find-file)
+  (keymap-global-set "<f1> f" #'counsel-describe-function)
+  (keymap-global-set "<f1> v" #'counsel-describe-variable)
+  (keymap-global-set "<f1> l" #'counsel-find-library)
+  (keymap-global-set "<f2> i" #'counsel-info-lookup-symbol)
+  (keymap-global-set "<f2> u" #'counsel-unicode-char))
 
-(add-hook 'after-init-hook 'ivy-mode)
-(after-load 'ivy
-  (global-set-key (kbd "C-s") 'swiper)
-  (global-set-key (kbd "M-x") 'counsel-M-x)
-  (global-set-key (kbd "C-x C-f") 'counsel-find-file)
-  (global-set-key (kbd "<f1> f") 'counsel-describe-function)
-  (global-set-key (kbd "<f1> v") 'counsel-describe-variable)
-  (global-set-key (kbd "<f1> l") 'counsel-find-library)
-  (global-set-key (kbd "<f2> i") 'counsel-info-lookup-symbol)
-  (global-set-key (kbd "<f2> u") 'counsel-unicode-char)
-  )
-
-
+(provide 'init-ivy)

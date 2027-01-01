@@ -1,9 +1,8 @@
-(provide 'init-dev-common)
+;;; -*- lexical-binding: t; -*-
 
-(global-set-key (kbd "C-c c") 'recompile)
-
-(when (my-executable-find "rg")
-  (require-package 'ripgrep)
-  )
-
+(keymap-global-set "C-c c" #'recompile)
+(when (executable-find "rg")
+  (require-package 'ripgrep))
 (require-package 'flycheck)
+
+(provide 'init-dev-common)

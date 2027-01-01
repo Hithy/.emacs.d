@@ -1,7 +1,9 @@
-(provide 'init-multi-cursor)
+;;; -*- lexical-binding: t; -*-
 
 (require-package 'multiple-cursors)
-(global-set-key (kbd "C-.") 'mc/mark-next-like-this)
-(global-set-key (kbd "C-,") 'mc/mark-previous-like-this)
-(global-set-key (kbd "C->") 'mc/skip-to-next-like-this)
-(global-set-key (kbd "C-<") 'mc/skip-to-previous-like-this)
+(keymap-global-set "C-." #'mc/mark-next-like-this)
+(keymap-global-set "C-," #'mc/mark-previous-like-this)
+(keymap-global-set "C->" #'mc/skip-to-next-like-this)
+(keymap-global-set "C-<" #'mc/skip-to-previous-like-this)
+
+(provide 'init-multi-cursor)

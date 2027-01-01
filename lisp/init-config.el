@@ -1,91 +1,49 @@
 ;;; -*- lexical-binding: t; -*-
-(provide 'init-config)
 
+(require 'init-common)
 (require-package 'dashboard)
 (require 'dashboard)
+(setq dashboard-items '((recents . 5) (bookmarks . 5) (projects . 5)))
 (dashboard-setup-startup-hook)
-(setq dashboard-items '((recents  . 5)
-                        (bookmarks . 5)
-                        (projects . 5)))
 
-(tool-bar-mode 0)
+(tool-bar-mode -1)
+(menu-bar-mode -1)
 (when (display-graphic-p)
-  (scroll-bar-mode 0)
-  )
-(menu-bar-mode 0)
-(show-paren-mode t)
+  (scroll-bar-mode -1))
 
-;; indent and tabs offset
 (setq-default indent-tabs-mode nil)
-(setq-default c-basic-offset 4)
-(c-set-offset 'substatement-open 0)
+(setq scroll-step 1
+      scroll-conservatively 10000
+      auto-window-vscroll nil)
 
-(setq scroll-step 1)
-(setq scroll-conservatively 10000)
-(setq auto-window-vscroll nil)
-(global-set-key (kbd "M-n") (quote scroll-up-line))
-(global-set-key (kbd "M-p") (quote scroll-down-line))
+(keymap-global-set "M-n" #'scroll-up-line)
+(keymap-global-set "M-p" #'scroll-down-line)
+(keymap-global-set "C-c n" #'create-scratch-buffer)
+(dotimes (index 6)
+  (let ((number (1+ index)))
+    (keymap-global-set (format "M-%d" number)
+                       (lambda () (interactive) (tab-bar-select-tab number)))))
+(windmove-default-keybindings)
 
-(global-set-key (kbd "C-c n") 'create-scratch-buffer)
+(keymap-global-set "C-c f" #'swiper-isearch-thing-at-point)
+(keymap-global-set "C-c SPC" #'set-mark-command)
+(keymap-global-set "s-k" (lambda ()
+                          (interactive)
+                          (when-let* ((word (get-string-at-point)))
+                            (kill-new word))))
+(keymap-global-set "s-s" (lambda () (interactive) (swiper (get-string-at-point))))
+(keymap-global-set "s-h" #'highlight-word-at-point)
 
-(defun bind-tab-switch-keys (count)
-  (when (> count 0)
-    (global-set-key (kbd (format "M-%d" count)) (lambda ()
-                                                  (interactive)
-                                                  (tab-bar-select-tab count)
-                                                  ))
-    (bind-tab-switch-keys (- count 1))
-    )
-  )
-
-(bind-tab-switch-keys 6)
-
-;; wind move
-(when (fboundp 'windmove-default-keybindings)
-  (windmove-default-keybindings))
-
-;; yank and search string at point
-(require 'init-common)
-(global-set-key (kbd "C-c f") 'swiper-isearch-thing-at-point)
-(global-set-key (kbd "C-c <SPC>") 'set-mark-command)
-
-(global-set-key (kbd "s-k") (lambda ()
-			      (interactive)
-			      (kill-new (get-string-at-point))
-			      ))
-
-(global-set-key (kbd "s-s") (lambda ()
-			      (interactive)
-			      (swiper (get-string-at-point))
-			      ))
-
-(global-set-key (kbd "s-h") (lambda ()
-			      (interactive)
-			      (highlight-word-at-point)
-			      ))
-
-;; (define-key global-map (kbd "C-c t") telega-prefix-map)
-
-
-;; keybindings config for tty env in iTerm2
-;; https://www.emacswiki.org/emacs/iTerm2
-;;
-(defun create-iterm2-map (&optional frame)
-  (cl-loop for char from ?a to ?z
-           do (define-key input-decode-map (format "\e[1;P%c" char) (kbd (format "M-%c" char))))
-  (cl-loop for char from ?1 to ?9
-           do (define-key input-decode-map (format "\e[1;P%c" char) (kbd (format "M-%c" char))))
-  )
-
-(create-iterm2-map)
-
-(add-hook 'tty-setup-hook #'create-iterm2-map)
-;;
-;;
-
-(when *is-mac*
-  (setq mac-command-modifier 'meta)
-  (setq mac-option-modifier 'super)
+(when (eq system-type 'darwin)
+  (setq mac-command-modifier 'meta
+        mac-option-modifier 'super)
+  (require-package 'exec-path-from-shell)
   (exec-path-from-shell-initialize)
-  )
+  (when (equal (getenv "TERM_PROGRAM") "iTerm.app")
+    (defun create-iterm2-map ()
+      (dolist (char (append (number-sequence ?a ?z) (number-sequence ?1 ?9)))
+        (define-key input-decode-map (format "\e[1;P%c" char)
+                    (kbd (format "M-%c" char)))))
+    (add-hook 'tty-setup-hook #'create-iterm2-map)))
 
+(provide 'init-config)
