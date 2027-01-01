@@ -1,19 +1,44 @@
 #+STARTUP: showall
 
-* Dependence
-  - [[https://github.com/BurntSushi/ripgrep][ripgrep]]: text search
-  - [[https://github.com/MaskRay/ccls][ccls]]: c++ completion
-  - tr(windows): integrated in git
+* Setup
+This configuration targets Emacs 31.1 and was tested on Neomacs for Windows.
+Use =M-: user-emacs-directory= to check which directory Emacs reads.
+On a new machine, clone into that directory before starting Emacs.
 
-* Config
-  - [[https://github.com/domtronn/all-the-icons.el][all the icons]]: run /all-the-icons-install-fonts/ in emacs to download fonts
-  - [[https://github.com/emacs-lsp/lsp-python-ms][lsp-python-ms]]: it may have some issues with downloading ms-lsp binary. so config it manually.
+#+begin_src shell
+git clone https://github.com/Hithy/.emacs.d.git ~/.emacs.d
+#+end_src
 
-* Install
- #+BEGIN_SRC shell
-   git clone https://github.com/hithy/.emacs.d ~/.emacs.d
- #+END_SRC
+Built-in =use-package= installs missing packages on the first start.
+For modeline icons, run =M-x nerd-icons-install-fonts= if needed.
 
+* Editing
+- Vertico and Orderless handle =M-x=, =C-x C-f= and other minibuffer prompts.
+- =C-s= searches lines with Consult.  =C-c f= and =s-s= start at the symbol
+  under point.  =C-x b= switches buffers.  =C-c p= opens Projectile commands.
+- Corfu shows completions in code buffers.  =M-TAB= requests completion.
+- Eglot and Flymake provide language services.  =M-.= goes to a definition,
+  =M-,= returns, and =M-x flymake-show-buffer-diagnostics= lists problems.
 
+* Language tools
+Install the =c=, =cpp=, =go= and =python= grammars with
+=M-x treesit-install-language-grammar= using the sources specified in the
+Emacs 31 mode libraries, or place matching native libraries under
+=tree-sitter/= in the configuration directory.  Restart after installation.
+Without the grammars, C, C++ and Python retain their classic modes.
+Go requires its grammar or a separately installed go-mode package.
 
+- C and C++ use clangd.  =C-c c= in C++ builds a CMake project and invokes
+  its optional run target, or compiles a standalone file with clang++.
+  The build helper needs CMake 3.19 or newer and prefers Ninja.
+- Go uses gopls and the Go toolchain.
+- Python uses Pyright, BasedPyright or pylsp.  Paths containing
+  =share_protocol= are excluded from automatic language services.
+  To install a local Pyright with Node.js, run this in the config directory.
 
+#+begin_src shell
+npm install --prefix var/pyright --ignore-scripts --omit=optional --save-exact pyright@1.1.414
+#+end_src
+
+Native grammars, locally installed packages and personal =custom.el= settings
+are machine-specific and are excluded from version control.

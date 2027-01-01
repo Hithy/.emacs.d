@@ -2,7 +2,6 @@
 
 (keymap-global-set "C-c c" #'recompile)
 (when (executable-find "rg")
-  (require-package 'ripgrep))
-(require-package 'flycheck)
+  (use-package ripgrep :ensure t :defer t))
 
 (provide 'init-dev-common)

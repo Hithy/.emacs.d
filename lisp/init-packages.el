@@ -12,10 +12,7 @@
 (when (and noninteractive (null package-activated-list))
   (package-activate-all))
 
-(defun require-package (package)
-  "Install PACKAGE only when it is missing."
-  (unless (package-installed-p package)
-    (package-install package)))
+(require 'use-package)
 
 (setq gc-cons-threshold (* 10 1024 1024))
 

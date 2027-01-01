@@ -1,12 +1,12 @@
 ;;; -*- lexical-binding: t; -*-
 
-(require-package 'avy)
-(keymap-global-set "C-;" #'avy-goto-char)
+(use-package avy :ensure t :bind ("C-;" . avy-goto-char))
+(use-package highlight-symbol
+  :ensure t
+  :bind (("C-<f9>" . highlight-symbol)
+         ("<f9>" . highlight-symbol-next)
+         ("M-<f9>" . highlight-symbol-query-replace)))
 
-(require-package 'highlight-symbol)
-(keymap-global-set "C-<f9>" #'highlight-symbol)
-(keymap-global-set "<f9>" #'highlight-symbol-next)
-(keymap-global-set "M-<f9>" #'highlight-symbol-query-replace)
 (keymap-global-set "<f5>" (lambda () (interactive) (revert-buffer nil t)))
 
 (provide 'init-misc)

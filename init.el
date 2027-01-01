@@ -7,7 +7,7 @@
 (require 'init-appearance)
 (require 'init-config)
 
-(require 'init-ivy)
+(require 'init-completion)
 (require 'init-multi-cursor)
 (require 'init-markdown)
 
@@ -15,8 +15,8 @@
 
 (require 'init-dev-common)
 (require 'init-yasnippet)
-(require 'init-company)
-(require 'init-lsp)
+(require 'init-treesit)
+(require 'init-eglot)
 (require 'init-dev-cxx)
 (require 'init-dev-go)
 (require 'init-python)

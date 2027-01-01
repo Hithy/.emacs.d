@@ -1,12 +1,14 @@
 ;;; -*- lexical-binding: t; -*-
 
-(require-package 'projectile)
-(require-package 'magit)
-
-(setq projectile-indexing-method 'alien
-      projectile-enable-caching t)
-(add-hook 'after-init-hook #'projectile-mode)
-(with-eval-after-load 'projectile
+(use-package projectile
+  :ensure t
+  :hook (after-init . projectile-mode)
+  :init
+  (setq projectile-indexing-method 'alien
+        projectile-enable-caching t)
+  :config
   (keymap-set projectile-mode-map "C-c p" 'projectile-command-map))
+
+(use-package magit :ensure t :defer t)
 
 (provide 'init-project)

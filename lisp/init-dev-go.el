@@ -1,8 +1,9 @@
 ;;; -*- lexical-binding: t; -*-
 
-;; go-ts-mode-maybe selects go-ts-mode when the Go grammar is installed.
-(when (executable-find "gopls")
-  (add-hook 'go-ts-mode-hook #'lsp-deferred)
-  (add-hook 'go-mode-hook #'lsp-deferred))
+(defun init-go-setup ()
+  (init-eglot-ensure "gopls"))
+
+(add-hook 'go-ts-mode-hook #'init-go-setup)
+(add-hook 'go-mode-hook #'init-go-setup)
 
 (provide 'init-dev-go)

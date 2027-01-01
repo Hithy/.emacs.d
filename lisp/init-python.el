@@ -1,41 +1,53 @@
-;;; init-python.el --- Python development configuration -*- lexical-binding: t; -*-
+;;; -*- lexical-binding: t; -*-
 
 (require 'cl-lib)
 
-(when (fboundp 'require-package)
-  (require-package 'lsp-pyright))
-(require 'lsp-pyright nil t)
-
 (defvar init-python-ignore-regxp '("share_protocol")
-  "Substrings of file paths excluded from Python LSP and Flycheck.")
+  "Literal path fragments excluded from Python language services.")
 
-(defun check_python_file_need_lsp (file_path)
-  "Return non-nil when FILE_PATH should enable Python LSP and Flycheck."
-  (and (stringp file_path)
-       (> (length file_path) 0)
-       (not (cl-some (lambda (pattern)
-                       (string-match-p (regexp-quote pattern) file_path))
-                     init-python-ignore-regxp))))
+(defun init-python-server ()
+  "Prefer an existing Pyright installation, then the Emacs-local copy."
+  (let ((local (expand-file-name "var/pyright/node_modules/pyright/langserver.index.js"
+                                 user-emacs-directory)))
+    (cond ((executable-find "pyright-langserver") '("pyright-langserver" "--stdio"))
+          ((executable-find "basedpyright-langserver") '("basedpyright-langserver" "--stdio"))
+          ((and (file-readable-p local) (executable-find "node"))
+           (list "node" local "--stdio"))
+          ((executable-find "pylsp") '("pylsp")))))
+
+(setq-default eglot-workspace-configuration
+              '(:python (:analysis (:extraPaths ["./script" "./data" "./pycharm/stubs" "./logic"]))))
+
+(with-eval-after-load 'eglot
+  (when-let* ((server (init-python-server)))
+    (add-to-list 'eglot-server-programs
+                 (cons '(python-mode python-ts-mode) server))))
+
+(defun init-python-excluded-project (dir)
+  "Keep excluded buffers out of an Eglot session already running for the repo."
+  (when (bound-and-true-p eglot-lsp-context)
+    (cons 'init-python-excluded dir)))
+
+(with-eval-after-load 'project
+  (cl-defmethod project-root ((project (head init-python-excluded)))
+    (cdr project)))
 
 (defun python-dev-init ()
-  "Initialize Python editing settings, LSP, and Flycheck for the current buffer."
-  (setq-local indent-tabs-mode t)
-  (setq-local python-indent-offset 8)
-  (when (check_python_file_need_lsp buffer-file-name)
-    (setq-local lsp-pyright-extra-paths
-                (vector "./script" "./data" "./pycharm/stubs" "./logic"))
-    (setq-local lsp-enable-snippet nil)
-    (setq-local lsp-diagnostics-provider :none)
-    (when (and (fboundp 'lsp-package-path)
-               (ignore-errors (lsp-package-path 'pyright)))
-      (lsp))
-    (when (and (require 'flycheck nil t)
-               (flycheck-may-use-checker 'python-pylint))
-      (setq-local flycheck-check-syntax-automatically '(save mode-enable))
-      (setq-local flycheck-checker 'python-pylint)
-      (flycheck-mode 1))))
+  (setq-local indent-tabs-mode t
+              python-indent-offset 8)
+  (when (and buffer-file-name (not (file-remote-p buffer-file-name)))
+    (if (let ((case-fold-search (eq system-type 'windows-nt)))
+          (cl-some (lambda (pattern)
+                     (string-match-p (regexp-quote pattern) buffer-file-name))
+                   init-python-ignore-regxp))
+        (progn
+          (setq-local eglot-extend-to-xref nil)
+          (add-hook 'project-find-functions #'init-python-excluded-project -90 t))
+      (when (init-python-server)
+        (eglot-ensure)))))
 
-(add-hook 'python-mode-hook #'python-dev-init)
+(use-package python
+  :ensure nil
+  :hook ((python-mode python-ts-mode) . python-dev-init))
 
 (provide 'init-python)
-;;; init-python.el ends here

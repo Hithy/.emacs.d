@@ -19,6 +19,7 @@ cookies
 \#*
 /elpa
 /elpa-*
+/tree-sitter/
 site-lisp/package/
 /swank
 /.mc-lists.el
@@ -42,6 +43,7 @@ site-lisp/package/
 /recentf
 /viper
 /projectile-bookmarks.eld
+/projectile-frecency.eld
 /anaconda-mode/
 /.historian
 /.uptimes.el

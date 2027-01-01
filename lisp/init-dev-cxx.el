@@ -1,22 +1,29 @@
 ;;; -*- lexical-binding: t; -*-
 
-(require-package 'clang-format)
+(use-package clang-format :ensure t :defer t)
 
 (defun init-cxx-setup ()
-  "Apply the C family style and start clangd for file buffers."
+  "Use the same tab width in both C family implementations."
   (setq-local indent-tabs-mode t
-              c-basic-offset 4
-              tab-width 4
-              lsp-diagnostics-provider :flycheck)
-  (c-set-offset 'substatement-open 0)
-  (when (and buffer-file-name (executable-find "clangd"))
-    (require 'clang-format)
-    (lsp-deferred)))
+              tab-width 4)
+  (unless (derived-mode-p 'c-ts-base-mode)
+    (setq-local c-basic-offset 4)
+    (c-set-offset 'substatement-open 0))
+  (init-eglot-ensure "clangd"))
 
-(dolist (hook '(c-mode-hook c++-mode-hook objc-mode-hook))
-  (add-hook hook #'init-cxx-setup))
+(use-package cc-mode
+  :ensure nil
+  :defer t
+  :hook ((c-mode c++-mode objc-mode) . init-cxx-setup)
+  :bind (:map c++-mode-map ("C-c c" . cxx-run)))
 
-(setq-default flycheck-disabled-checkers '(c/c++-clang c/c++-cppcheck c/c++-gcc))
+(use-package c-ts-mode
+  :ensure nil
+  :defer t
+  :init (setq c-ts-indent-offset 4
+              c-ts-mode-indent-style 'k&r)
+  :hook ((c-ts-mode c++-ts-mode) . init-cxx-setup)
+  :bind (:map c++-ts-mode-map ("C-c c" . cxx-run)))
 
 (defun init-cxx-cmake-root ()
   "Prefer the repository's top-level CMake project, then the nearest one."
@@ -47,8 +54,5 @@
                                                  user-emacs-directory)))
                     (init-cxx-file-command buffer-file-name))))
     (compile command)))
-
-(with-eval-after-load 'cc-mode
-  (keymap-set c++-mode-map "C-c c" #'cxx-run))
 
 (provide 'init-dev-cxx)

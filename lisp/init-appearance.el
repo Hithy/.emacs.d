@@ -1,14 +1,17 @@
 ;;; -*- lexical-binding: t; -*-
 
-(require-package 'nerd-icons)
-(require-package 'unicode-fonts)
-(require 'unicode-fonts)
-(unicode-fonts-setup)
+(use-package nerd-icons :ensure t :defer t)
+(use-package unicode-fonts
+  :ensure t
+  :config (unicode-fonts-setup))
 
-(require-package 'doom-modeline)
-(setq doom-modeline-buffer-file-name-style 'relative-to-project)
-(doom-modeline-mode 1)
-(require-package 'doom-themes)
-(load-theme 'doom-vibrant t)
+(use-package doom-modeline
+  :ensure t
+  :init (setq doom-modeline-buffer-file-name-style 'relative-to-project)
+  :config (doom-modeline-mode 1))
+
+(use-package doom-themes
+  :ensure t
+  :config (load-theme 'doom-vibrant t))
 
 (provide 'init-appearance)
