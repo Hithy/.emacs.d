@@ -2,6 +2,17 @@
 
 (use-package clang-format :ensure t :defer t)
 
+(defvar init-cxx-clice-program (executable-find "clice")
+  "Path to clice for C++ buffers, or nil to use clangd.")
+
+(with-eval-after-load 'eglot
+  (when init-cxx-clice-program
+    ;; Keep C and C++ servers separate even when C is opened first.
+    (add-to-list 'eglot-server-programs '((c-mode c-ts-mode objc-mode) . ("clangd")))
+    (add-to-list 'eglot-server-programs
+                 (list '((c++-mode :language-id "cpp") (c++-ts-mode :language-id "cpp"))
+                       init-cxx-clice-program "serve"))))
+
 (defun init-cxx-setup ()
   "Use the same tab width in both C family implementations."
   (setq-local indent-tabs-mode t
@@ -9,7 +20,10 @@
   (unless (derived-mode-p 'c-ts-base-mode)
     (setq-local c-basic-offset 4)
     (c-set-offset 'substatement-open 0))
-  (init-eglot-ensure "clangd"))
+  (init-eglot-ensure
+   (if (and init-cxx-clice-program (derived-mode-p 'c++-mode 'c++-ts-mode))
+       init-cxx-clice-program
+     "clangd")))
 
 (use-package cc-mode
   :ensure nil

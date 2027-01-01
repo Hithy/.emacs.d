@@ -28,7 +28,11 @@ Emacs 31 mode libraries, or place matching native libraries under
 Without the grammars, C, C++ and Python retain their classic modes.
 Go requires its grammar or a separately installed go-mode package.
 
-- C and C++ use clangd.  =C-c c= in C++ builds a CMake project and invokes
+- C uses clangd.  At startup, C++ checks PATH for =clice= and uses
+  =clice serve= if found.  Otherwise it uses =clangd= from PATH.
+  For accurate compiler flags, put
+  =compile_commands.json= in the project root or an immediate subdirectory.
+  =C-c c= in C++ builds a CMake project and invokes
   its optional run target, or compiles a standalone file with clang++.
   The build helper needs CMake 3.19 or newer and prefers Ninja.
 - Go uses gopls and the Go toolchain.
